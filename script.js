@@ -51,7 +51,24 @@
   }
   window.pfConsentimento = lerEscolha;
 
+  // ===== Google AdSense: carrega somente depois que a pessoa clica em Aceitar =====
+  var adsCarregado = false;
+  function carregaAdSense() {
+    if (adsCarregado || document.querySelector('script[src*="adsbygoogle.js"]')) return;
+    adsCarregado = true;
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7816309926809350";
+    s.crossOrigin = "anonymous";
+    document.head.appendChild(s);
+  }
+  if (lerEscolha() === "aceito") carregaAdSense();
+
   var banner = document.getElementById("cookie-banner");
+  var texto = banner && banner.querySelector("p");
+  if (texto) {
+    texto.innerHTML = 'Usamos armazenamento local para lembrar a sua escolha. Se você aceitar, o Google e outros terceiros poderão usar cookies para exibir anúncios. Saiba mais na <a href="/privacidade/">Política de Privacidade</a>.';
+  }
   function mostraBanner() { if (banner) banner.style.display = "block"; }
   function escondeBanner() { if (banner) banner.style.display = "none"; }
 
@@ -59,8 +76,8 @@
 
   var aceitar = document.getElementById("cookie-aceitar");
   var recusar = document.getElementById("cookie-recusar");
-  if (aceitar) aceitar.addEventListener("click", function () { gravarEscolha("aceito"); escondeBanner(); });
-  if (recusar) recusar.addEventListener("click", function () { gravarEscolha("recusado"); escondeBanner(); });
+  if (aceitar) aceitar.addEventListener("click", function () { gravarEscolha("aceito"); escondeBanner(); carregaAdSense(); });
+  if (recusar) recusar.addEventListener("click", function () { gravarEscolha("recusado"); escondeBanner(); if (adsCarregado) window.location.reload(); });
 
   var reabrir = document.getElementById("pf-cookies");
   if (reabrir) {
