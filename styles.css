@@ -62,7 +62,12 @@ header .w {
   text-decoration: none;
   color: var(--texto);
 }
-.logo svg { width: 42px; height: 42px; flex-shrink: 0; }
+.logo svg {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: block;
+}
 .logo-texto {
   font-weight: 800;
   font-size: 1.22rem;
