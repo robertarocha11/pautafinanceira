@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  // ===== Logo único: troca a imagem por um desenho embutido, sem depender de arquivo =====
+  // ===== Desenho de reserva do logo =====
   var LOGO = '<svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true" focusable="false">' +
     '<rect width="48" height="48" rx="13" fill="#065F46"/>' +
     '<rect x="9" y="28" width="6" height="9" rx="1.5" fill="#D1FAE5"/>' +
@@ -12,10 +12,36 @@
     '<path d="M37 37c-3.5 0-5.5-2-5.5-5.5 3.5 0 5.5 2 5.5 5.5z" fill="#34D399"/>' +
     '</svg>';
 
+  // O logo oficial é o arquivo de imagem. O desenho acima só entra se a imagem falhar.
+  var ICONE = "/assets/logo-pauta-financeira-icone.png";
+
+  function usaReserva(img) {
+    if (!img.parentNode) return;
+    img.insertAdjacentHTML("afterend", LOGO);
+    img.parentNode.removeChild(img);
+  }
   var imagens = document.querySelectorAll("a.logo img");
-  for (var i = 0; i < imagens.length; i++) {
-    imagens[i].insertAdjacentHTML("afterend", LOGO);
-    imagens[i].parentNode.removeChild(imagens[i]);
+  Array.prototype.forEach.call(imagens, function (img) {
+    img.addEventListener("error", function () { usaReserva(img); });
+    if (img.complete && img.naturalWidth === 0) usaReserva(img);
+  });
+
+  // Páginas que têm o desenho no HTML passam a mostrar o mesmo logo oficial
+  var desenhos = document.querySelectorAll("a.logo svg");
+  if (desenhos.length) {
+    var teste = new Image();
+    teste.onload = function () {
+      Array.prototype.forEach.call(desenhos, function (svg) {
+        if (!svg.parentNode) return;
+        var img = document.createElement("img");
+        img.src = ICONE;
+        img.alt = "";
+        img.width = 42;
+        img.height = 42;
+        svg.parentNode.replaceChild(img, svg);
+      });
+    };
+    teste.src = ICONE;
   }
 
   // ===== Menu mobile =====
